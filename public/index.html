@@ -5,9 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta
       name="description"
-      content="A thoughtful starting point for school research. Explore questions, understand answers, and follow real sources with Folio."
+      content="A thoughtful starting point for school research. Explore questions, understand answers, and follow real sources with Unggai SDA Secondary."
     />
-    <title>Folio — A little curiosity goes a long way.</title>
+    <title>Unggai SDA Secondary</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="stylesheet" href="/styles.css" />
     <script src="/app.js" defer></script>
@@ -15,10 +15,10 @@
   <body>
     <a class="skip-link" href="#main">Skip to research</a>
     <aside class="sidebar">
-      <a class="brand" href="/" aria-label="Folio home"
-        ><span class="brand-mark">f<span>✦</span></span
-        >folio<span class="brand-dot">.</span></a
-      >
+      <a class="brand" href="/" aria-label="Unggai SDA Secondary home">
+        <span class="brand-mark" aria-hidden="true">U<span>✦</span></span>
+        <span class="brand-name">Unggai SDA Secondary</span>
+      </a>
       <div class="workspace-label">YOUR STUDY SPACE</div>
       <nav aria-label="Workspace">
         <button id="nav-research" class="nav-item active">
@@ -204,7 +204,7 @@
           <div id="library-items"></div>
         </section>
         <footer>
-          <span class="footer-brand">folio.</span
+          <span class="footer-brand">Unggai SDA Secondary</span
           ><span>Less searching in circles. More lightbulb moments.</span
           ><span>Stay curious <span aria-hidden="true">↗</span></span>
         </footer>
@@ -223,21 +223,20 @@
       <ol>
         <li>Copy <code>.env.example</code> to <code>.env</code>.</li>
         <li>
-          Add a newly generated OpenRouter API key as
-          <code>OPENROUTER_API_KEY</code>
-          on the server. Revoke any key previously shared in chat.
+          Add a newly generated OpenAI API key as
+          <code>OPENAI_API_KEY</code>
+          on the server. Revoke both keys previously shared in chat.
         </li>
         <li>Restart with <code>npm start</code> and refresh this page.</li>
       </ol>
       <p>
-        Web sources use OpenRouter’s web search plugin. No separate search key
-        is needed. Set <code>WEB_SEARCH=false</code> for answers without live
+        Web sources use OpenAI’s hosted web search. No separate search key is
+        needed. Set <code>WEB_SEARCH=false</code> for answers without live
         research. Model and billing access are required.
       </p>
       <p class="privacy-note">
-        Questions are sent to OpenRouter and its model/search providers when you
-        explore. Saved briefs stay in this browser. Avoid sharing personal
-        information.
+        Questions are sent to OpenAI when you explore. Saved briefs stay in this
+        browser. Avoid sharing personal information.
       </p>
       <button id="done-setup" class="primary-button">
         Got it <span aria-hidden="true">↗</span>

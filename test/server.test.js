@@ -3,24 +3,26 @@ import assert from "node:assert/strict";
 import { createApp, extractAnswer } from "../server.js";
 
 const fixture = {
-  choices: [
+  status: "completed",
+  output: [
     {
-      finish_reason: "stop",
-      message: {
-        role: "assistant",
-        content: "A researched answer. source",
-        annotations: [
-          {
-            type: "url_citation",
-            url_citation: {
+      type: "message",
+      role: "assistant",
+      content: [
+        {
+          type: "output_text",
+          text: "A researched answer. source",
+          annotations: [
+            {
+              type: "url_citation",
               title: "Example source",
               url: "https://example.edu/research",
               start_index: 21,
               end_index: 27,
             },
-          },
-        ],
-      },
+          ],
+        },
+      ],
     },
   ],
 };
@@ -65,23 +67,24 @@ test("missing key is actionable; config and static files never expose secrets", 
 test("valid questions call real API contract with server secret and only citation metadata", async () => {
   await withApp(
     {
-      env: { OPENROUTER_API_KEY: "  test-server-secret  " },
+      env: { OPENAI_API_KEY: "  test-server-secret  " },
       fetchImpl: async (url, options) => {
-        assert.equal(url, "https://openrouter.ai/api/v1/chat/completions");
+        assert.equal(url, "https://api.openai.com/v1/responses");
         assert.equal(
           options.headers.Authorization,
           "Bearer test-server-secret",
         );
         const body = JSON.parse(options.body);
-        assert.equal(body.model, "openai/gpt-4.1-mini");
-        assert.equal(body.stream, false);
-        assert.equal(body.max_tokens, 5000);
-        assert.deepEqual(body.plugins, [{ id: "web", max_results: 5 }]);
-        assert.equal(body.messages[0].role, "system");
-        assert.deepEqual(body.messages[1], {
-          role: "user",
-          content: `Study level: High school\nResearch question: ${valid.question}`,
-        });
+        assert.equal(body.model, "gpt-5.4-mini");
+        assert.equal(body.store, false);
+        assert.equal(body.max_output_tokens, 5000);
+        assert.deepEqual(body.tools, [{ type: "web_search" }]);
+        assert.equal(body.tool_choice, "required");
+        assert.match(body.instructions, /Unggai SDA Secondary/);
+        assert.equal(
+          body.input,
+          `Study level: High school\nResearch question: ${valid.question}`,
+        );
         return Response.json(fixture);
       },
     },
@@ -109,7 +112,7 @@ test("valid questions call real API contract with server secret and only citatio
 test("validation, input bounds, and cross-origin protection reject before provider calls", async () => {
   await withApp(
     {
-      env: { OPENROUTER_API_KEY: "test" },
+      env: { OPENAI_API_KEY: "test" },
       fetchImpl: () => assert.fail("must not call provider"),
     },
     async ({ post, root }) => {
@@ -153,22 +156,24 @@ test("search-disabled answers do not claim sources or send search tools", async 
   await withApp(
     {
       env: {
-        OPENROUTER_API_KEY: "test",
+        OPENAI_API_KEY: "test",
         WEB_SEARCH: "false",
-        OPENROUTER_MODEL: "configured-model",
+        OPENAI_MODEL: "configured-model",
       },
       fetchImpl: async (_, options) => {
         const body = JSON.parse(options.body);
         assert.equal(body.model, "configured-model");
-        assert.equal(body.plugins, undefined);
+        assert.equal(body.tools, undefined);
+        assert.equal(body.tool_choice, undefined);
         return Response.json({
-          choices: [
+          status: "completed",
+          output: [
             {
-              finish_reason: "stop",
-              message: {
-                role: "assistant",
-                content: "Unverified model knowledge.",
-              },
+              type: "message",
+              role: "assistant",
+              content: [
+                { type: "output_text", text: "Unverified model knowledge." },
+              ],
             },
           ],
         });
@@ -184,31 +189,29 @@ test("search-disabled answers do not claim sources or send search tools", async 
 
 test("citations deduplicate; unsafe and fabricated source links are not promoted", () => {
   const data = structuredClone(fixture);
-  data.choices[0].message.annotations.push(
+  data.output[0].content[0].annotations.push(
     {
       type: "url_citation",
-      url_citation: { title: "Duplicate", url: "https://example.edu/research" },
+      title: "Duplicate",
+      url: "https://example.edu/research",
     },
     {
       type: "url_citation",
-      url_citation: {
-        title: "Unsafe",
-        url: "javascript:alert(1)",
-        start_index: 0,
-        end_index: 3,
-      },
+      title: "Unsafe",
+      url: "javascript:alert(1)",
+      start_index: 0,
+      end_index: 3,
     },
-    {
-      type: "url_citation",
-      url_citation: { title: "Broken", url: "not-a-url" },
-    },
+    { type: "url_citation", title: "Broken", url: "not-a-url" },
   );
-  data.choices[0].message.content +=
-    " Invented source: https://not-a-real-source.example";
+  data.output[0].content.push({
+    type: "output_text",
+    text: "Invented source: https://not-a-real-source.example",
+  });
   const result = extractAnswer(data);
   assert.equal(result.sources.length, 1);
   assert.equal(result.parts[0].citations.length, 1);
-  assert.equal(result.parts.length, 1);
+  assert.deepEqual(result.parts[1].citations, []);
 });
 
 test("provider errors, incomplete output and network failure are honest and sanitized", async () => {
@@ -235,7 +238,11 @@ test("provider errors, incomplete output and network failure are honest and sani
       502,
       /incomplete/,
     ],
-    [async () => Response.json({ choices: [] }), 502, /incomplete/],
+    [
+      async () => Response.json({ status: "completed", output: [] }),
+      502,
+      /No answer/,
+    ],
     [async () => new Response("invalid-json"), 502, /could not be reached/],
     [
       async () => {
@@ -246,19 +253,19 @@ test("provider errors, incomplete output and network failure are honest and sani
     ],
     [
       async () =>
-        Response.json({
-          choices: [{ ...fixture.choices[0], finish_reason: "length" }],
-        }),
+        Response.json({ status: "incomplete", output: fixture.output }),
       502,
       /incomplete/,
     ],
     [
       async () =>
         Response.json({
-          choices: [
+          status: "completed",
+          output: [
             {
-              finish_reason: "stop",
-              message: { role: "assistant", content: "" },
+              type: "message",
+              role: "assistant",
+              content: [{ type: "output_text", text: "" }],
             },
           ],
         }),
@@ -274,7 +281,7 @@ test("provider errors, incomplete output and network failure are honest and sani
     ],
   ]) {
     await withApp(
-      { env: { OPENROUTER_API_KEY: "test" }, fetchImpl: provider },
+      { env: { OPENAI_API_KEY: "test" }, fetchImpl: provider },
       async ({ post }) => {
         const response = await post();
         assert.equal(response.status, status);
@@ -290,7 +297,7 @@ test("global request budget bounds repeated provider usage", async () => {
   let calls = 0;
   await withApp(
     {
-      env: { OPENROUTER_API_KEY: "test" },
+      env: { OPENAI_API_KEY: "test" },
       fetchImpl: async () => {
         calls++;
         return Response.json(fixture);
@@ -304,10 +311,10 @@ test("global request budget bounds repeated provider usage", async () => {
   );
 });
 
-test("blank or legacy provider keys cannot enable OpenRouter", async () => {
+test("blank or legacy provider keys cannot enable OpenAI", async () => {
   for (const env of [
-    { OPENROUTER_API_KEY: "   " },
-    { OPENAI_API_KEY: "unused-legacy-test-key" },
+    { OPENAI_API_KEY: "   " },
+    { OPENROUTER_API_KEY: "unused-legacy-test-key" },
   ]) {
     await withApp(
       { env, fetchImpl: () => assert.fail("must not call provider") },
@@ -320,4 +327,32 @@ test("blank or legacy provider keys cannot enable OpenRouter", async () => {
       },
     );
   }
+});
+
+test("Responses tool output and refusals are skipped; citations keep their source across text parts", () => {
+  const data = structuredClone(fixture);
+  data.output.unshift({ type: "web_search_call", status: "completed" });
+  data.output[1].content.unshift({
+    type: "refusal",
+    refusal: "Not answer text",
+  });
+  data.output[1].content.push({
+    type: "output_text",
+    text: "Another source",
+    annotations: [
+      {
+        type: "url_citation",
+        title: "Same source",
+        url: "https://example.edu/research",
+        start_index: 8,
+        end_index: 14,
+      },
+    ],
+  });
+  const answer = extractAnswer(data);
+  assert.equal(answer.parts.length, 2);
+  assert.equal(answer.sources.length, 1);
+  assert.deepEqual(answer.parts[1].citations, [
+    { start: 8, end: 14, source: 0 },
+  ]);
 });
