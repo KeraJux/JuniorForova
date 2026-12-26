@@ -67,7 +67,7 @@ test("missing key is actionable; config and static files never expose secrets", 
 test("valid questions call real API contract with server secret and only citation metadata", async () => {
   await withApp(
     {
-      env: { OPENAI_API_KEY: "test-server-secret" },
+      env: { OPENAI_API_KEY: "  test-server-secret  " },
       fetchImpl: async (url, options) => {
         assert.equal(url, "https://api.openai.com/v1/responses");
         assert.equal(
@@ -75,16 +75,26 @@ test("valid questions call real API contract with server secret and only citatio
           "Bearer test-server-secret",
         );
         const body = JSON.parse(options.body);
+        assert.equal(body.model, "gpt-5.4-mini");
         assert.equal(body.store, false);
-        assert.equal(body.tool_choice, "required");
+        assert.equal(body.max_output_tokens, 5000);
         assert.deepEqual(body.tools, [{ type: "web_search" }]);
-        assert.match(body.input, /High school/);
+        assert.equal(body.tool_choice, "required");
+        assert.match(body.instructions, /Unggai SDA Secondary/);
+        assert.equal(
+          body.input,
+          `Study level: High school\nResearch question: ${valid.question}`,
+        );
         return Response.json(fixture);
       },
     },
     async ({ root, post }) => {
       const config = await (await fetch(`${root}/api/config`)).text();
       assert.ok(!config.includes("test-server-secret"));
+      for (const path of ["/", "/app.js", "/styles.css", "/favicon.svg"]) {
+        const asset = await (await fetch(`${root}${path}`)).text();
+        assert.ok(!asset.includes("test-server-secret"));
+      }
       const response = await post();
       assert.equal(response.status, 200);
       const answer = await response.json();
@@ -154,6 +164,7 @@ test("search-disabled answers do not claim sources or send search tools", async 
         const body = JSON.parse(options.body);
         assert.equal(body.model, "configured-model");
         assert.equal(body.tools, undefined);
+        assert.equal(body.tool_choice, undefined);
         return Response.json({
           status: "completed",
           output: [
@@ -212,13 +223,52 @@ test("provider errors, incomplete output and network failure are honest and sani
     ],
     [async () => new Response("", { status: 429 }), 429, /usage limit/],
     [
+      async () => new Response("secret-provider-detail", { status: 402 }),
+      502,
+      /could not complete/,
+    ],
+    [
+      async () => new Response("secret-provider-detail", { status: 500 }),
+      502,
+      /could not complete/,
+    ],
+    [
+      async () =>
+        Response.json({ error: { message: "secret-provider-detail" } }),
+      502,
+      /incomplete/,
+    ],
+    [
+      async () => Response.json({ status: "completed", output: [] }),
+      502,
+      /No answer/,
+    ],
+    [async () => new Response("invalid-json"), 502, /could not be reached/],
+    [
+      async () => {
+        throw new DOMException("secret-provider-detail", "TimeoutError");
+      },
+      502,
+      /took too long/,
+    ],
+    [
       async () =>
         Response.json({ status: "incomplete", output: fixture.output }),
       502,
       /incomplete/,
     ],
     [
-      async () => Response.json({ status: "completed", output: [] }),
+      async () =>
+        Response.json({
+          status: "completed",
+          output: [
+            {
+              type: "message",
+              role: "assistant",
+              content: [{ type: "output_text", text: "" }],
+            },
+          ],
+        }),
       502,
       /No answer/,
     ],
@@ -259,4 +309,50 @@ test("global request budget bounds repeated provider usage", async () => {
       assert.equal(calls, 12);
     },
   );
+});
+
+test("blank or legacy provider keys cannot enable OpenAI", async () => {
+  for (const env of [
+    { OPENAI_API_KEY: "   " },
+    { OPENROUTER_API_KEY: "unused-legacy-test-key" },
+  ]) {
+    await withApp(
+      { env, fetchImpl: () => assert.fail("must not call provider") },
+      async ({ root, post }) => {
+        assert.equal(
+          (await (await fetch(`${root}/api/config`)).json()).configured,
+          false,
+        );
+        assert.equal((await post()).status, 503);
+      },
+    );
+  }
+});
+
+test("Responses tool output and refusals are skipped; citations keep their source across text parts", () => {
+  const data = structuredClone(fixture);
+  data.output.unshift({ type: "web_search_call", status: "completed" });
+  data.output[1].content.unshift({
+    type: "refusal",
+    refusal: "Not answer text",
+  });
+  data.output[1].content.push({
+    type: "output_text",
+    text: "Another source",
+    annotations: [
+      {
+        type: "url_citation",
+        title: "Same source",
+        url: "https://example.edu/research",
+        start_index: 8,
+        end_index: 14,
+      },
+    ],
+  });
+  const answer = extractAnswer(data);
+  assert.equal(answer.parts.length, 2);
+  assert.equal(answer.sources.length, 1);
+  assert.deepEqual(answer.parts[1].citations, [
+    { start: 8, end: 14, source: 0 },
+  ]);
 });

@@ -69,6 +69,7 @@ let configured = false;
 let webSearch = true;
 let current = null;
 let busy = false;
+// Keep the original storage key so existing saved briefs survive the rename.
 let library = [];
 try {
   const saved = JSON.parse(localStorage.getItem("folio-library") || "[]");

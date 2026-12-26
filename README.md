@@ -1,6 +1,6 @@
-# Folio
+# Unggai SDA Secondary
 
-A small school research workspace: ask questions at your study level, read AI-assisted explanations, follow source citations, and save research briefs in a browser-local library. Built with Node.js and plain HTML/CSS/JavaScript; no runtime dependencies or build step.
+A school research workspace for students in Papua New Guinea: ask questions at your study level, read AI-assisted explanations, follow source citations, and save research briefs in a browser-local library. Built with Node.js and plain HTML/CSS/JavaScript; no runtime dependencies or build step.
 
 ## Run locally
 
@@ -8,23 +8,27 @@ Requires Node.js 22 or newer (Node 24 recommended).
 
 ```sh
 cp .env.example .env
-# Edit .env and set OPENAI_API_KEY to your own funded OpenAI API key.
+# Edit .env and set OPENAI_API_KEY to a newly generated OpenAI API key.
 npm start
 ```
 
 Open http://127.0.0.1:3000. Without a key, the UI works for exploring prompts and shows configuration guidance; it does not produce demo answers. Restart the server after changing `.env`.
 
-| Server variable  | Default      | Purpose                                                                     |
-| ---------------- | ------------ | --------------------------------------------------------------------------- |
-| `OPENAI_API_KEY` | unset        | Required for answers; stored only on the server                             |
-| `OPENAI_MODEL`   | `gpt-5-mini` | Responses API model with hosted web search support; requires account access |
-| `WEB_SEARCH`     | `true`       | Set exactly `false` to disable live web research                            |
-| `HOST`           | `127.0.0.1`  | Local-only by default                                                       |
-| `PORT`           | `3000`       | HTTP listening port                                                         |
+| Server variable  | Default        | Purpose                                               |
+| ---------------- | -------------- | ----------------------------------------------------- |
+| `OPENAI_API_KEY` | unset          | Required for answers; stored only on the server       |
+| `OPENAI_MODEL`   | `gpt-5.4-mini` | OpenAI Responses model with hosted web search support |
+| `WEB_SEARCH`     | `true`         | Set exactly `false` to disable hosted web search      |
+| `HOST`           | `127.0.0.1`    | Local-only by default                                 |
+| `PORT`           | `3000`         | HTTP listening port                                   |
 
-The server calls the [OpenAI Responses API with hosted web search](https://developers.openai.com/api/docs/guides/tools-web-search). Web research requires no separate search service/key, but both model and search calls can incur provider charges. With search enabled, the request requires tool use. Source cards and inline links come exclusively from provider `url_citation` annotations, never model-generated source lists. Answers without citations are explicitly marked unverified. Source availability and quality depend on the provider; students should open and evaluate them. Search-disabled answers are based on model knowledge. The server does not fetch URLs suggested by a user or model.
+The server calls the [OpenAI Responses API with hosted web search](https://developers.openai.com/api/docs/guides/tools-web-search). No separate search key is needed, but model and search calls can incur provider charges. Source cards and inline links come exclusively from provider `url_citation` annotations, never model-generated source lists. Answers without citations are explicitly marked unverified. Students should open and evaluate sources. Search-disabled answers use model knowledge. The server does not fetch URLs suggested by a user or model.
 
-Questions are sent to OpenAI with `store: false`; provider data policies still apply. The app does not log questions or persist them on the server. Up to 40 saved briefs (including source links) stay in localStorage on the current browser and can be removed in My library. Clearing browser data removes them. There are no accounts or cross-device sync. Follow-up prompts include the original question but do not automatically transmit prior answers as conversation history. Avoid personal information in questions.
+Both the OpenAI and OpenRouter keys previously shared in chat are exposed: revoke each in its provider dashboard. Create a replacement OpenAI API key at https://platform.openai.com/api-keys; do not reuse either exposed key or paste a replacement into chat. Put the new key only in the server's private, ignored `.env` file (locally) or your hosting platform's secret/environment settings (deployment), as `OPENAI_API_KEY`. The existing `npm start` and `npm run dev` commands load `.env`; hosting environment variables take precedence. Set optional `OPENAI_MODEL` to a model available to your OpenAI project that supports the Responses API and, when enabled, hosted web search. The default is `gpt-5.4-mini`. API billing, credits, and model access must be enabled separately from any ChatGPT subscription. Restart the server and refresh the app after changing configuration. Never put a key in browser code, localStorage, public/build-prefixed variables, screenshots, or version control. `.env.example` contains placeholders and defaults only. OpenRouter configuration is no longer read.
+
+Without a securely configured replacement key, only fixture-based verification is possible; live answers also depend on API billing, network access, and model/tool permissions.
+
+Questions and study levels are sent to OpenAI with `store: false`; OpenAI data retention and privacy policies still apply. The app does not log questions or persist them on the server. Up to 40 saved briefs (including source links) stay in localStorage on the current browser and can be removed in My library. The original browser storage key is retained so existing saved briefs remain available after the rename. Clearing browser data removes them. There are no accounts or cross-device sync. Follow-up prompts include the original question but do not automatically transmit prior answers as conversation history. Avoid personal information in questions.
 
 ## Checks
 
