@@ -80,7 +80,7 @@ test("valid questions call real API contract with server secret and only citatio
         assert.equal(body.max_output_tokens, 5000);
         assert.deepEqual(body.tools, [{ type: "web_search" }]);
         assert.equal(body.tool_choice, "required");
-        assert.match(body.instructions, /Unggai SDA Secondary/);
+        assert.match(body.instructions, /FOROVA/);
         assert.equal(
           body.input,
           `Study level: High school\nResearch question: ${valid.question}`,

@@ -174,6 +174,27 @@ function renderAnswer(answer) {
     `${answer.level} · ${answer.sources.length ? "Includes web citations" : "No source citations returned"} · ${new Date(answer.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
   const body = $("#answer-body");
   body.replaceChildren();
+  let paragraph = null;
+  const appendText = (text) => {
+    text.split(/\n{2,}/).forEach((chunk, index) => {
+      if (index > 0) paragraph = null;
+      if (!chunk) return;
+      if (!paragraph) {
+        if (!chunk.trim()) return;
+        paragraph = document.createElement("p");
+        body.append(paragraph);
+        chunk = chunk.replace(/^\n+/, "");
+      }
+      paragraph.append(document.createTextNode(chunk));
+    });
+  };
+  const appendNode = (node) => {
+    if (!paragraph) {
+      paragraph = document.createElement("p");
+      body.append(paragraph);
+    }
+    paragraph.append(node);
+  };
   for (const part of answer.parts) {
     if (typeof part.text !== "string") continue;
     let cursor = 0;
@@ -191,9 +212,7 @@ function renderAnswer(answer) {
         citation.end > part.text.length
       )
         continue;
-      body.append(
-        document.createTextNode(part.text.slice(cursor, citation.start)),
-      );
+      appendText(part.text.slice(cursor, citation.start));
       const link = document.createElement("a");
       link.className = "citation";
       link.href = url.href;
@@ -205,11 +224,23 @@ function renderAnswer(answer) {
         "aria-label",
         `Source ${citation.source + 1}: ${source.title}`,
       );
-      body.append(link);
+      appendNode(link);
       cursor = citation.end;
     }
-    body.append(document.createTextNode(part.text.slice(cursor) + "\n\n"));
+    appendText(part.text.slice(cursor) + "\n\n");
   }
+  const paragraphs = [...body.children];
+  paragraphs.forEach((node, index) => {
+    const text = node.textContent.trim();
+    if (
+      index < paragraphs.length - 1 &&
+      !node.querySelector("a") &&
+      !text.includes("\n") &&
+      text.length <= 70 &&
+      !/[.!?…"”)]$/.test(text)
+    )
+      node.className = "answer-heading";
+  });
   const sources = $("#sources");
   sources.replaceChildren();
   answer.sources.forEach((source, index) => {
