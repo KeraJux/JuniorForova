@@ -1,5 +1,167 @@
 const $ = (selector) => document.querySelector(selector);
+const newTopics = [
+  {
+    subject: "Bible",
+    icon: "✝",
+    title: "What do the parables teach us today?",
+    detail: "Stories, faith & meaning",
+    question:
+      "What are the main lessons of Jesus' parables, such as the Good Samaritan, and how can students apply them today?",
+  },
+  {
+    subject: "Bible",
+    icon: "❧",
+    title: "How did the Bible come together?",
+    detail: "Books, writers & translation",
+    question:
+      "How were the books of the Bible written, collected, and translated over time?",
+  },
+  {
+    subject: "Agriculture",
+    icon: "⚘",
+    title: "How can we grow more food on less land?",
+    detail: "Soil, crops & smart farming",
+    question:
+      "What sustainable farming methods help small farmers in Papua New Guinea grow more food while protecting the soil?",
+  },
+  {
+    subject: "Agriculture",
+    icon: "❋",
+    title: "What keeps soil healthy?",
+    detail: "Compost, rotation & life underground",
+    question:
+      "What makes soil healthy, and how do composting and crop rotation improve it?",
+  },
+  {
+    subject: "ICT",
+    icon: "⌨",
+    title: "How does the internet actually work?",
+    detail: "Networks, data & connection",
+    question:
+      "How does data travel across the internet from one device to another?",
+  },
+  {
+    subject: "ICT",
+    icon: "⚿",
+    title: "How can I stay safe online?",
+    detail: "Privacy, passwords & scams",
+    question:
+      "What are the most important ways students can protect their privacy and stay safe online?",
+  },
+  {
+    subject: "Geography",
+    icon: "▲",
+    title: "Why does PNG have so many volcanoes?",
+    detail: "Plates, landforms & hazards",
+    question:
+      "Why does Papua New Guinea have so many volcanoes and earthquakes, and how do communities prepare for them?",
+  },
+  {
+    subject: "Geography",
+    icon: "↝",
+    title: "How do rivers shape the land?",
+    detail: "Water, landscapes & people",
+    question:
+      "How do rivers like the Sepik and Fly shape the landscape and the lives of people who live near them?",
+  },
+  {
+    subject: "Economics",
+    icon: "⇅",
+    title: "What makes prices go up?",
+    detail: "Supply, demand & inflation",
+    question:
+      "What causes inflation, and how does it affect families in Papua New Guinea?",
+  },
+  {
+    subject: "Economics",
+    icon: "⇄",
+    title: "Why do countries trade?",
+    detail: "Exports, imports & the world",
+    question:
+      "Why do countries trade with each other, and what does Papua New Guinea export and import?",
+  },
+  {
+    subject: "Business Studies",
+    icon: "▣",
+    title: "How do you start a small business?",
+    detail: "Ideas, planning & profit",
+    question:
+      "What are the key steps to start a small business, such as a market stall, and make it profitable?",
+  },
+  {
+    subject: "Business Studies",
+    icon: "☆",
+    title: "How do small businesses find customers?",
+    detail: "Marketing on a small budget",
+    question:
+      "How do small businesses use marketing to attract customers with a small budget?",
+  },
+  {
+    subject: "Maths A",
+    icon: "∫",
+    title: "What is calculus really for?",
+    detail: "Change, rates & limits",
+    question:
+      "What is calculus used for in the real world, and what does a derivative measure?",
+  },
+  {
+    subject: "Maths A",
+    icon: "⌒",
+    title: "How do quadratics model the world?",
+    detail: "Curves, motion & equations",
+    question:
+      "How are quadratic equations used to model real situations like the path of a thrown ball?",
+  },
+  {
+    subject: "Maths B",
+    icon: "%",
+    title: "How do banks calculate interest?",
+    detail: "Everyday money maths",
+    question:
+      "How do simple and compound interest work, and how do they affect savings and loans?",
+  },
+  {
+    subject: "Maths B",
+    icon: "▦",
+    title: "Can a graph tell a lie?",
+    detail: "Reading statistics honestly",
+    question:
+      "How can graphs and averages be misleading, and how do we interpret statistics correctly?",
+  },
+  {
+    subject: "Physics",
+    icon: "↓",
+    title: "Why do things fall?",
+    detail: "Forces, motion & energy",
+    question:
+      "How does gravity work, and how did Newton and Einstein explain it differently?",
+  },
+  {
+    subject: "Physics",
+    icon: "ϟ",
+    title: "How does electricity reach our homes?",
+    detail: "Power stations to power points",
+    question:
+      "How is electricity generated, including hydroelectric power, and transmitted to homes?",
+  },
+  {
+    subject: "Biology",
+    icon: "⚕",
+    title: "How do vaccines protect us?",
+    detail: "Cells, immunity & health",
+    question: "How do vaccines train the immune system to fight disease?",
+  },
+  {
+    subject: "Biology",
+    icon: "❁",
+    title: "Why is PNG's rainforest so diverse?",
+    detail: "Species, habitats & threats",
+    question:
+      "Why are Papua New Guinea's rainforests so rich in biodiversity, and what threatens them?",
+  },
+];
 const topics = [
+  ...newTopics,
   {
     subject: "Science",
     icon: "⚛",
@@ -65,6 +227,10 @@ const topics = [
       "How does a city treat and reuse wastewater, and what are the environmental trade-offs?",
   },
 ];
+const subjects = [...new Set(topics.map((topic) => topic.subject))];
+const accents = ["lime", "amber", "pink", "cyan", "violet"];
+const accentFor = (subject) =>
+  `accent-${accents[Math.max(0, subjects.indexOf(subject)) % accents.length]}`;
 let configured = false;
 let webSearch = true;
 let current = null;
@@ -88,22 +254,25 @@ try {
   /* A disabled or full browser store should not prevent research. */
 }
 
+const views = {
+  research: "Research",
+  library: "My library",
+  discussion: "Discussion",
+};
+let activeView = "research";
 function showView(view) {
-  $("#research-view").hidden = view !== "research";
-  $("#library-view").hidden = view !== "library";
-  $("#nav-research").classList.toggle("active", view === "research");
-  $("#nav-library").classList.toggle("active", view === "library");
-  $("#nav-research").setAttribute(
-    "aria-current",
-    view === "research" ? "page" : "false",
-  );
-  $("#nav-library").setAttribute(
-    "aria-current",
-    view === "library" ? "page" : "false",
-  );
-  $("#page-label").textContent =
-    view === "research" ? "Research" : "My library";
+  activeView = view;
+  for (const name of Object.keys(views)) {
+    $(`#${name}-view`).hidden = view !== name;
+    $(`#nav-${name}`).classList.toggle("active", view === name);
+    $(`#nav-${name}`).setAttribute(
+      "aria-current",
+      view === name ? "page" : "false",
+    );
+  }
+  $("#page-label").textContent = views[view];
   if (view === "library") renderLibrary();
+  if (view === "discussion") openDiscussion();
 }
 function setQuestion(question) {
   if (busy) return;
@@ -114,14 +283,17 @@ function setQuestion(question) {
   $("#research-form").scrollIntoView({ behavior: "smooth", block: "center" });
 }
 function renderTopics(subject = "All topics") {
+  // "All topics" features one prompt from each of the first six subjects.
   const list =
     subject === "All topics"
-      ? topics.slice(0, 3)
+      ? subjects
+          .slice(0, 6)
+          .map((name) => topics.find((topic) => topic.subject === name))
       : topics.filter((topic) => topic.subject === subject);
   $("#topic-grid").replaceChildren(
     ...list.map((topic) => {
       const button = document.createElement("button");
-      button.className = `topic-card ${topic.subject === "Our world" ? "world" : topic.subject.toLowerCase()}`;
+      button.className = `topic-card ${accentFor(topic.subject)}`;
       const label = document.createElement("span");
       label.className = "topic-label";
       const icon = document.createElement("span");
@@ -174,6 +346,27 @@ function renderAnswer(answer) {
     `${answer.level} · ${answer.sources.length ? "Includes web citations" : "No source citations returned"} · ${new Date(answer.createdAt).toLocaleDateString(undefined, { month: "short", day: "numeric" })}`;
   const body = $("#answer-body");
   body.replaceChildren();
+  let paragraph = null;
+  const appendText = (text) => {
+    text.split(/\n{2,}/).forEach((chunk, index) => {
+      if (index > 0) paragraph = null;
+      if (!chunk) return;
+      if (!paragraph) {
+        if (!chunk.trim()) return;
+        paragraph = document.createElement("p");
+        body.append(paragraph);
+        chunk = chunk.replace(/^\n+/, "");
+      }
+      paragraph.append(document.createTextNode(chunk));
+    });
+  };
+  const appendNode = (node) => {
+    if (!paragraph) {
+      paragraph = document.createElement("p");
+      body.append(paragraph);
+    }
+    paragraph.append(node);
+  };
   for (const part of answer.parts) {
     if (typeof part.text !== "string") continue;
     let cursor = 0;
@@ -191,9 +384,7 @@ function renderAnswer(answer) {
         citation.end > part.text.length
       )
         continue;
-      body.append(
-        document.createTextNode(part.text.slice(cursor, citation.start)),
-      );
+      appendText(part.text.slice(cursor, citation.start));
       const link = document.createElement("a");
       link.className = "citation";
       link.href = url.href;
@@ -205,11 +396,23 @@ function renderAnswer(answer) {
         "aria-label",
         `Source ${citation.source + 1}: ${source.title}`,
       );
-      body.append(link);
+      appendNode(link);
       cursor = citation.end;
     }
-    body.append(document.createTextNode(part.text.slice(cursor) + "\n\n"));
+    appendText(part.text.slice(cursor) + "\n\n");
   }
+  const paragraphs = [...body.children];
+  paragraphs.forEach((node, index) => {
+    const text = node.textContent.trim();
+    if (
+      index < paragraphs.length - 1 &&
+      !node.querySelector("a") &&
+      !text.includes("\n") &&
+      text.length <= 70 &&
+      !/[.!?…"”)]$/.test(text)
+    )
+      node.className = "answer-heading";
+  });
   const sources = $("#sources");
   sources.replaceChildren();
   answer.sources.forEach((source, index) => {
@@ -432,15 +635,31 @@ $("#save-button").addEventListener("click", () => {
 $("#followup-button").addEventListener("click", () => {
   if (current) setQuestion(`About “${current.question}”: `);
 });
-document.querySelectorAll(".filter").forEach((button) =>
-  button.addEventListener("click", () => {
-    document.querySelectorAll(".filter").forEach((filter) => {
-      const active = filter === button;
-      filter.classList.toggle("active", active);
-      filter.setAttribute("aria-pressed", String(active));
-    });
-    renderTopics(button.dataset.filter);
-  }),
+function renderFilters(container, names, selected, onSelect) {
+  container.replaceChildren(
+    ...names.map((name) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = name === selected ? "filter active" : "filter";
+      button.textContent = name;
+      button.setAttribute("aria-pressed", String(name === selected));
+      button.addEventListener("click", () => {
+        for (const filter of container.children) {
+          const active = filter === button;
+          filter.classList.toggle("active", active);
+          filter.setAttribute("aria-pressed", String(active));
+        }
+        onSelect(name);
+      });
+      return button;
+    }),
+  );
+}
+renderFilters(
+  $("#topic-filters"),
+  ["All topics", ...subjects],
+  "All topics",
+  renderTopics,
 );
 renderTopics();
 updateSaveButton();
@@ -453,6 +672,8 @@ fetch("/api/config")
   .then((config) => {
     configured = config.configured;
     webSearch = config.webSearch;
+    moderation = Boolean(config.moderation);
+    $("#forum-moderation").hidden = !moderation;
     $("#connection-dot").classList.toggle("connected", configured);
     $("#search-label").textContent = webSearch
       ? "Web sources"
@@ -470,3 +691,417 @@ fetch("/api/config")
       true,
     ),
   );
+
+// Discussion: shared threads and replies stored by this app's server.
+let moderation = false;
+let forumSubjectList = [];
+let forumThreads = [];
+let forumFilter = "All subjects";
+let openThreadId = null;
+let forumLoaded = false;
+let forumTimer = null;
+let moderatorKey = "";
+try {
+  moderatorKey = sessionStorage.getItem("forova-moderator") || "";
+  $("#forum-name").value = localStorage.getItem("forova-nickname") || "";
+} catch {
+  /* Storage may be disabled; posting still works for this visit. */
+}
+function el(tag, className, text) {
+  const node = document.createElement(tag);
+  if (className) node.className = className;
+  if (text !== undefined) node.textContent = text;
+  return node;
+}
+function forumFeedback(message, error = false) {
+  const node = $("#forum-feedback");
+  node.textContent = message;
+  node.hidden = !message;
+  node.className = error ? "error" : "";
+}
+async function forumRequest(path, { method = "GET", body } = {}) {
+  const headers = {};
+  if (body) headers["Content-Type"] = "application/json";
+  if (moderatorKey && method !== "GET") headers["X-Moderator-Key"] = moderatorKey;
+  let response;
+  try {
+    response = await fetch(path, {
+      method,
+      headers,
+      body: body ? JSON.stringify(body) : undefined,
+      signal: AbortSignal.timeout(15000),
+    });
+  } catch {
+    throw new Error(
+      "Could not reach discussions. Check your connection and try again.",
+    );
+  }
+  let data = {};
+  try {
+    data = await response.json();
+  } catch {
+    /* Fall back to a generic message below. */
+  }
+  if (!response.ok) {
+    const error = new Error(
+      data.error || "Something went wrong. Please try again.",
+    );
+    error.status = response.status;
+    throw error;
+  }
+  return data;
+}
+function timeAgo(iso) {
+  const seconds = Math.max(0, (Date.now() - new Date(iso).getTime()) / 1000);
+  if (seconds < 60) return "just now";
+  if (seconds < 3600) return `${Math.floor(seconds / 60)} min ago`;
+  if (seconds < 86400) return `${Math.floor(seconds / 3600)} hr ago`;
+  const days = Math.floor(seconds / 86400);
+  if (days < 7) return days === 1 ? "yesterday" : `${days} days ago`;
+  return new Date(iso).toLocaleDateString(undefined, {
+    month: "short",
+    day: "numeric",
+  });
+}
+function nickname() {
+  const value = $("#forum-name").value.replace(/\s+/g, " ").trim();
+  if (value.length < 2 || value.length > 30) {
+    forumFeedback("Add a nickname of 2 to 30 characters before posting.", true);
+    $("#forum-name").focus();
+    return null;
+  }
+  try {
+    localStorage.setItem("forova-nickname", value);
+  } catch {
+    /* Keep posting even if the nickname cannot be remembered. */
+  }
+  return value;
+}
+function subjectLabel(subject) {
+  return el("span", `topic-label ${accentFor(subject)}`, subject);
+}
+function removeButton(label, onRemove) {
+  const button = el("button", "remove-button", "Remove");
+  button.type = "button";
+  button.setAttribute("aria-label", label);
+  button.addEventListener("click", async (event) => {
+    event.stopPropagation();
+    if (!confirm(`${label}? This can’t be undone.`)) return;
+    try {
+      await onRemove();
+    } catch (error) {
+      if (error.status === 403) signOutModerator();
+      forumFeedback(error.message, true);
+    }
+  });
+  return button;
+}
+function renderForumSubjects() {
+  const select = $("#thread-subject");
+  const previous = select.value;
+  select.replaceChildren(
+    ...forumSubjectList.map((subject) => {
+      const option = el("option", "", subject);
+      option.value = subject;
+      return option;
+    }),
+  );
+  if (forumSubjectList.includes(previous)) select.value = previous;
+  if (!forumSubjectList.includes(forumFilter)) forumFilter = "All subjects";
+  renderFilters(
+    $("#forum-filters"),
+    ["All subjects", ...forumSubjectList],
+    forumFilter,
+    (name) => {
+      forumFilter = name;
+      renderThreadList();
+    },
+  );
+}
+function renderThreadList() {
+  const list = $("#thread-list");
+  const shown = forumThreads.filter(
+    (thread) => forumFilter === "All subjects" || thread.subject === forumFilter,
+  );
+  if (!shown.length) {
+    const empty = el("div", "empty-library forum-empty");
+    const icon = el("span", "", "✦");
+    icon.setAttribute("aria-hidden", "true");
+    empty.append(
+      icon,
+      el(
+        "h2",
+        "",
+        forumThreads.length
+          ? "No discussions in this subject yet."
+          : "Be the first to start a discussion.",
+      ),
+      el(
+        "p",
+        "",
+        "Ask a question, share something you learned, or invite classmates to help.",
+      ),
+    );
+    list.replaceChildren(empty);
+    return;
+  }
+  list.replaceChildren(
+    ...shown.map((thread) => {
+      const item = el("article", `thread-item ${accentFor(thread.subject)}`);
+      const open = el("button", "thread-open");
+      open.type = "button";
+      const top = el("span", "thread-top");
+      top.append(
+        subjectLabel(thread.subject),
+        el("span", "thread-time", timeAgo(thread.lastActivity)),
+      );
+      const meta = el("span", "thread-meta");
+      meta.append(
+        el("span", "", `by ${thread.author}`),
+        el(
+          "span",
+          "reply-count",
+          `${thread.replyCount} ${thread.replyCount === 1 ? "reply" : "replies"}`,
+        ),
+      );
+      open.append(
+        top,
+        el("span", "thread-title", thread.title),
+        el("span", "thread-excerpt", thread.excerpt),
+        meta,
+      );
+      open.addEventListener("click", () => openThread(thread.id));
+      item.append(open);
+      if (moderatorKey)
+        item.append(
+          removeButton(`Remove discussion “${thread.title}”`, async () => {
+            await forumRequest(`/api/forum/threads/${thread.id}`, {
+              method: "DELETE",
+            });
+            await loadForum();
+            forumFeedback("Discussion removed.");
+          }),
+        );
+      return item;
+    }),
+  );
+}
+async function loadForum({ quiet = false } = {}) {
+  try {
+    const data = await forumRequest("/api/forum");
+    forumThreads = data.threads;
+    if (!forumLoaded || forumSubjectList.join() !== data.subjects.join()) {
+      forumSubjectList = data.subjects;
+      renderForumSubjects();
+    }
+    forumLoaded = true;
+    renderThreadList();
+    if (!quiet) forumFeedback("");
+  } catch (error) {
+    if (!quiet) forumFeedback(error.message, true);
+  }
+}
+function renderThread(thread) {
+  const detail = $("#thread-detail");
+  detail.setAttribute("tabindex", "-1");
+  const top = el("div", "answer-top");
+  top.append(subjectLabel(thread.subject));
+  if (moderatorKey)
+    top.append(
+      removeButton(`Remove discussion “${thread.title}”`, async () => {
+        await forumRequest(`/api/forum/threads/${thread.id}`, {
+          method: "DELETE",
+        });
+        closeThread();
+        await loadForum();
+        forumFeedback("Discussion removed.");
+      }),
+    );
+  const count = `${thread.replies.length} ${thread.replies.length === 1 ? "reply" : "replies"}`;
+  const heading = el("div", "sources-heading");
+  heading.append(el("h3", "", "Replies"), el("span", "", count));
+  const replies = el("div", "reply-list");
+  if (!thread.replies.length)
+    replies.append(
+      el("p", "no-sources", "No replies yet. Share your thinking below."),
+    );
+  for (const reply of thread.replies) {
+    const item = el("div", "reply");
+    const head = el("div", "reply-head");
+    const avatar = el(
+      "span",
+      "avatar reply-avatar",
+      reply.author.slice(0, 1).toUpperCase(),
+    );
+    avatar.setAttribute("aria-hidden", "true");
+    head.append(
+      avatar,
+      el("strong", "", reply.author),
+      el("span", "thread-time", timeAgo(reply.createdAt)),
+    );
+    if (moderatorKey)
+      head.append(
+        removeButton(`Remove reply from ${reply.author}`, async () => {
+          await forumRequest(
+            `/api/forum/threads/${thread.id}/replies/${reply.id}`,
+            { method: "DELETE" },
+          );
+          await openThread(thread.id, { quiet: true });
+          forumFeedback("Reply removed.");
+        }),
+      );
+    item.append(head, el("p", "post-body", reply.body));
+    replies.append(item);
+  }
+  detail.replaceChildren(
+    top,
+    el("h2", "", thread.title),
+    el(
+      "div",
+      "answer-meta",
+      `Started by ${thread.author} · ${timeAgo(thread.createdAt)}`,
+    ),
+    el("p", "post-body thread-body", thread.body),
+    heading,
+    replies,
+  );
+}
+async function openThread(id, { quiet = false } = {}) {
+  try {
+    const { thread } = await forumRequest(`/api/forum/threads/${id}`);
+    openThreadId = id;
+    renderThread(thread);
+    $("#forum-list-view").hidden = true;
+    $("#thread-view").hidden = false;
+    if (!quiet) {
+      forumFeedback("");
+      $("#thread-detail").focus();
+    }
+  } catch (error) {
+    if (error.status === 404) {
+      closeThread();
+      loadForum({ quiet: true });
+    }
+    if (!quiet || error.status === 404) forumFeedback(error.message, true);
+  }
+}
+function closeThread() {
+  openThreadId = null;
+  $("#thread-view").hidden = true;
+  $("#forum-list-view").hidden = false;
+}
+function refreshForum() {
+  if (openThreadId) openThread(openThreadId, { quiet: true });
+  else loadForum({ quiet: true });
+}
+function openDiscussion() {
+  if (!forumLoaded) loadForum();
+  else refreshForum();
+  clearInterval(forumTimer);
+  forumTimer = setInterval(() => {
+    if (activeView !== "discussion") return clearInterval(forumTimer);
+    if (!document.hidden) refreshForum();
+  }, 20000);
+}
+function updateModeratorUI() {
+  $("#moderator-toggle").textContent = moderatorKey
+    ? "Sign out of moderation"
+    : "Teacher moderation";
+}
+function signOutModerator() {
+  moderatorKey = "";
+  try {
+    sessionStorage.removeItem("forova-moderator");
+  } catch {
+    /* Nothing stored. */
+  }
+  updateModeratorUI();
+  if (forumLoaded) refreshForum();
+}
+$("#nav-discussion").addEventListener("click", () => showView("discussion"));
+$("#forum-refresh").addEventListener("click", () => loadForum());
+$("#thread-back").addEventListener("click", () => {
+  closeThread();
+  loadForum({ quiet: true });
+});
+$("#forum-name").addEventListener("change", () => {
+  if ($("#forum-name").value.trim()) nickname();
+});
+$("#thread-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const author = nickname();
+  if (!author) return;
+  const button = $("#thread-form button[type=submit]");
+  button.disabled = true;
+  try {
+    const { thread } = await forumRequest("/api/forum/threads", {
+      method: "POST",
+      body: {
+        author,
+        subject: $("#thread-subject").value,
+        title: $("#thread-title").value,
+        body: $("#thread-body").value,
+      },
+    });
+    $("#thread-title").value = "";
+    $("#thread-body").value = "";
+    loadForum({ quiet: true });
+    await openThread(thread.id, { quiet: true });
+    $("#thread-detail").focus();
+    forumFeedback("Your discussion is live.");
+  } catch (error) {
+    forumFeedback(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+$("#reply-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  const author = nickname();
+  if (!author || !openThreadId) return;
+  const button = $("#reply-form button[type=submit]");
+  button.disabled = true;
+  try {
+    await forumRequest(`/api/forum/threads/${openThreadId}/replies`, {
+      method: "POST",
+      body: { author, body: $("#reply-body").value },
+    });
+    $("#reply-body").value = "";
+    await openThread(openThreadId, { quiet: true });
+    forumFeedback("Reply posted.");
+  } catch (error) {
+    forumFeedback(error.message, true);
+  } finally {
+    button.disabled = false;
+  }
+});
+$("#moderator-toggle").addEventListener("click", () => {
+  if (moderatorKey) {
+    signOutModerator();
+    forumFeedback("Signed out of moderation.");
+    return;
+  }
+  $("#moderator-form").hidden = !$("#moderator-form").hidden;
+  if (!$("#moderator-form").hidden) $("#moderator-key").focus();
+});
+$("#moderator-form").addEventListener("submit", async (event) => {
+  event.preventDefault();
+  moderatorKey = $("#moderator-key").value.trim();
+  try {
+    await forumRequest("/api/forum/moderator", { method: "POST" });
+    try {
+      sessionStorage.setItem("forova-moderator", moderatorKey);
+    } catch {
+      /* Moderation lasts for this page only. */
+    }
+    $("#moderator-key").value = "";
+    $("#moderator-form").hidden = true;
+    updateModeratorUI();
+    refreshForum();
+    forumFeedback("Signed in as moderator. Remove buttons now appear on posts.");
+  } catch (error) {
+    moderatorKey = "";
+    forumFeedback(error.message, true);
+  }
+});
+updateModeratorUI();
