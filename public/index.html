@@ -28,7 +28,9 @@
           <span class="nav-arrow" aria-hidden="true">↗</span></button
         ><button id="nav-library" class="nav-item">
           <span aria-hidden="true">▤</span> My library
-          <span id="library-count" class="count">0</span>
+          <span id="library-count" class="count">0</span></button
+        ><button id="nav-discussion" class="nav-item">
+          <span aria-hidden="true">✦</span> Discussion
         </button>
       </nav>
       <div class="side-note">
@@ -155,42 +157,11 @@
               >
             </div>
             <div
+              id="topic-filters"
               class="filters"
               role="group"
               aria-label="Filter topic suggestions"
-            >
-              <button
-                class="filter active"
-                data-filter="All topics"
-                aria-pressed="true"
-              >
-                All topics</button
-              ><button
-                class="filter"
-                data-filter="Science"
-                aria-pressed="false"
-              >
-                Science</button
-              ><button
-                class="filter"
-                data-filter="History"
-                aria-pressed="false"
-              >
-                History</button
-              ><button
-                class="filter"
-                data-filter="Literature"
-                aria-pressed="false"
-              >
-                Literature</button
-              ><button
-                class="filter"
-                data-filter="Our world"
-                aria-pressed="false"
-              >
-                Our world
-              </button>
-            </div>
+            ></div>
             <div id="topic-grid" class="topic-grid"></div>
           </section>
           <div class="research-tip">
@@ -210,6 +181,119 @@
             Saved on this browser, ready when you need them.
           </p>
           <div id="library-items"></div>
+        </section>
+        <section id="discussion-view" hidden>
+          <div class="eyebrow"><span></span> STUDENT COMMONS</div>
+          <h1 class="library-title">Talk it<br /><em>through.</em></h1>
+          <p class="library-subtitle">
+            Share ideas, ask classmates for help, and learn together across
+            every subject.
+          </p>
+          <div class="forum-rules" role="note">
+            <span aria-hidden="true">◈</span>
+            <p>
+              <strong>Keep it kind and safe.</strong> Use a nickname, not your
+              full name. Never share phone numbers, addresses, passwords, or
+              photos. Everyone using FOROVA can read posts, and teachers can
+              remove them.
+            </p>
+          </div>
+          <div class="forum-identity">
+            <label for="forum-name">Posting as</label
+            ><input
+              id="forum-name"
+              class="forum-input"
+              placeholder="Your nickname"
+              minlength="2"
+              maxlength="30"
+              autocomplete="off"
+            />
+          </div>
+          <div id="forum-feedback" role="status" aria-live="polite" hidden></div>
+          <div id="forum-list-view">
+            <form id="thread-form" class="question-card forum-compose">
+              <div class="forum-compose-top">
+                <label class="sr-only" for="thread-title">Discussion title</label
+                ><input
+                  id="thread-title"
+                  class="forum-title-input"
+                  placeholder="Start a discussion…"
+                  minlength="4"
+                  maxlength="120"
+                  required
+                /><label class="sr-only" for="thread-subject">Subject</label
+                ><select id="thread-subject"></select>
+              </div>
+              <label class="sr-only" for="thread-body">Your message</label
+              ><textarea
+                id="thread-body"
+                rows="3"
+                placeholder="Share an idea, ask a question, or explain something you learned…"
+                minlength="2"
+                maxlength="2000"
+                required
+              ></textarea>
+              <div class="question-tools">
+                <span class="forum-hint"
+                  ><span aria-hidden="true">◎</span> Visible to everyone on
+                  FOROVA</span
+                ><button class="primary-button" type="submit">
+                  Post discussion <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </form>
+            <div class="section-top forum-top">
+              <div>
+                <div class="eyebrow muted">THE CONVERSATION</div>
+                <h2>Latest discussions</h2>
+              </div>
+              <button id="forum-refresh" class="text-button">↻ Refresh</button>
+            </div>
+            <div
+              id="forum-filters"
+              class="filters"
+              role="group"
+              aria-label="Filter discussions by subject"
+            ></div>
+            <div id="thread-list"></div>
+          </div>
+          <div id="thread-view" hidden>
+            <button id="thread-back" class="text-button">← All discussions</button>
+            <article id="thread-detail" class="answer-card thread-card"></article>
+            <form id="reply-form" class="question-card forum-compose">
+              <label class="sr-only" for="reply-body">Your reply</label
+              ><textarea
+                id="reply-body"
+                rows="3"
+                placeholder="Add to the discussion…"
+                minlength="2"
+                maxlength="2000"
+                required
+              ></textarea>
+              <div class="question-tools">
+                <span class="forum-hint">Be kind. Disagree with ideas, not people.</span
+                ><button class="primary-button" type="submit">
+                  Reply <span aria-hidden="true">↗</span>
+                </button>
+              </div>
+            </form>
+          </div>
+          <div id="forum-moderation" class="forum-moderation" hidden>
+            <button id="moderator-toggle" class="text-button">
+              Teacher moderation
+            </button>
+            <form id="moderator-form" hidden>
+              <label class="sr-only" for="moderator-key">Moderator key</label
+              ><input
+                id="moderator-key"
+                class="forum-input"
+                type="password"
+                placeholder="Moderator key"
+                autocomplete="off"
+                required
+              /><button class="text-button" type="submit">Sign in</button>
+            </form>
+          </div>
         </section>
         <footer>
           <span class="footer-brand">FOROVA</span

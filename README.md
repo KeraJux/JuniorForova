@@ -21,6 +21,8 @@ Open http://127.0.0.1:3000. Without a key, the UI works for exploring prompts an
 | `WEB_SEARCH`     | `true`         | Set exactly `false` to disable hosted web search      |
 | `HOST`           | `127.0.0.1`    | Local-only by default                                 |
 | `PORT`           | `3000`         | HTTP listening port                                   |
+| `MODERATOR_KEY`  | unset          | Private key teachers use to remove discussion posts   |
+| `FORUM_FILE`     | `data/forum.json` | Where discussion threads and replies are saved     |
 
 The server calls the [OpenAI Responses API with hosted web search](https://developers.openai.com/api/docs/guides/tools-web-search). No separate search key is needed, but model and search calls can incur provider charges. Source cards and inline links come exclusively from provider `url_citation` annotations, never model-generated source lists. Answers without citations are explicitly marked unverified. Students should open and evaluate sources. Search-disabled answers use model knowledge. The server does not fetch URLs suggested by a user or model.
 
@@ -29,6 +31,15 @@ Both the OpenAI and OpenRouter keys previously shared in chat are exposed: revok
 Without a securely configured replacement key, only fixture-based verification is possible; live answers also depend on API billing, network access, and model/tool permissions.
 
 Questions and study levels are sent to OpenAI with `store: false`; OpenAI data retention and privacy policies still apply. The app does not log questions or persist them on the server. Up to 40 saved briefs (including source links) stay in localStorage on the current browser and can be removed in My library. The original browser storage key is retained so existing saved briefs remain available after the rename. Clearing browser data removes them. There are no accounts or cross-device sync. Follow-up prompts include the original question but do not automatically transmit prior answers as conversation history. Avoid personal information in questions.
+
+## Discussion
+
+The Discussion page is a shared space where students start threads by subject and reply to each other. Posts are visible to everyone who can reach the server. There are no accounts: students post under a nickname saved in their browser, and the page reminds them not to share personal details.
+
+- Posts are saved on the server in `FORUM_FILE` (default `data/forum.json`, ignored by git). Back up or move this file to keep discussions. Up to 300 threads and 200 replies per thread are kept; the least recently active threads are removed first.
+- Each nickname can post 5 times a minute, each network address 30 times a minute, and the server 120 times a minute, so a class sharing one school connection can still post.
+- Set `MODERATOR_KEY` to a long private value and share it only with teachers. On the Discussion page, choose **Teacher moderation**, enter the key, and **Remove** buttons appear on every discussion and reply. Without the key, nobody can remove posts.
+- Text is shown as plain text, never as HTML or links.
 
 ## Checks
 
